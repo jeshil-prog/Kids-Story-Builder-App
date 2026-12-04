@@ -114,14 +114,14 @@ function CharacterForm({ initial, onSave, onCancel }) {
     return run
   }
 
-  const analysePhoto = async (base64, nameToUse, ageToUse) => {
+  const analysePhoto = async (base64, nameToUse, ageToUse, roleToUse) => {
     setAnalysing(true)
     setDescribeError(null)
     try {
       const res = await fetch('/api/describe-character', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ photoBase64: base64, mimeType: 'image/jpeg', name: nameToUse, age: ageToUse })
+        body: JSON.stringify({ photoBase64: base64, mimeType: 'image/jpeg', name: nameToUse, age: ageToUse, role: roleToUse })
       })
       if (!res.ok) throw new Error('describe failed')
       const { description: desc } = await res.json()
@@ -170,14 +170,14 @@ function CharacterForm({ initial, onSave, onCancel }) {
       setPhotoBase64(base64)
       // The cartoon and the description are made side by side.
       makePortrait(base64)
-      analysePhoto(base64, name || initial?.name || 'the character', age || initial?.age)
+      analysePhoto(base64, name || initial?.name || 'the character', age || initial?.age, role || initial?.role)
     }
     reader.readAsDataURL(file)
   }
 
   const handleAnalyse = () => {
     if (!photoBase64 || analysing) return
-    analysePhoto(photoBase64, name, age)
+    analysePhoto(photoBase64, name, age, role)
   }
 
   // Describe the photo once a name is typed, if it was added before the name.

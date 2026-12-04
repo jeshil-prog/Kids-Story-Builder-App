@@ -42,6 +42,15 @@ It must stay the same kind of animal and look unmistakably like this exact pet, 
 Never turn the animal into a human or a human-like child, and never give it human hair, human skin, human teeth or a human face. Do not add a collar, clothes or accessories that are not in the photo. If any people are partly in the picture, ignore them completely and draw only the animal. Only the rendering changes: smooth, soft 3D animation look with warm cinematic lighting.
 Head and chest, centred. Simple soft pastel background. No text, no logos, no frames. Child safe.`
 
+const TOY_PROMPT = `Redraw the toy, doll or figure in this photo as a Pixar style 3D animated movie character portrait, with a TRUE LIKENESS.
+
+It must stay the very same character and be instantly recognisable as this exact toy. Keep:
+- the same face, eyes, eye colour, eyebrows, nose and expression;
+- the same hair, hat, outfit, colours, trim and accessories, in the same colours and in the same places;
+- the same look of its materials (felt, fabric, plastic or soft toy fur).
+Keep it a toy or figure come to life as a cartoon character. Do not turn it into a real child, a real person or an animal, and do not add anything that is not in the photo. Ignore the room, the table and every other object or person in the picture, and draw only the character. Only the rendering changes: smooth, soft 3D animation look with warm cinematic lighting.
+Head and upper body, centred. Simple soft pastel background. No text, no logos, no frames. Child safe.`
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
 
@@ -91,7 +100,7 @@ export default async function handler(req, res) {
     const result = await openai.images.edit({
       model: await getImageEditModel(openai),
       image: photo,
-      prompt: subject === 'animal' ? ANIMAL_PROMPT : PERSON_PROMPT,
+      prompt: subject === 'animal' ? ANIMAL_PROMPT : subject === 'toy' ? TOY_PROMPT : PERSON_PROMPT,
       size: '1024x1024',
       quality: 'medium',
       input_fidelity: 'high',

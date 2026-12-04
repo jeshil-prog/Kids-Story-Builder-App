@@ -44,12 +44,12 @@ export default async function handler(req, res) {
             { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: photoBase64 } },
             {
               type: 'text',
-              text: `A cartoon portrait is going to be made of one subject in this photo${who ? `, described as: ${who}` : ''}. The subject can be a person or a pet or other animal. The photo may show other people or animals too, for example a baby sitting on an adult's lap, or part of an adult at the edge of the picture.
+              text: `A cartoon portrait is going to be made of one subject in this photo${who ? `, described as: ${who}` : ''}. The subject can be a person, a pet or other animal, or a toy, doll, figure or cartoon character. The photo may show other people or animals too, for example a baby sitting on an adult's lap, or part of an adult at the edge of the picture.
 
 Decide which ONE subject the portrait is of. Use the age and description if they were given (a baby means the baby, not the adults; a pet dog means the dog, not any people). If nothing was given, choose the main subject: the one that is most central and most clearly the focus of the photo.
 
 Answer with JSON only, nothing else, in this exact shape:
-{"count": <how many people or animals are visible, counting partly visible ones>, "kind": "person" or "animal" (for the chosen subject), "x": <left edge>, "y": <top edge>, "w": <width>, "h": <height>}
+{"count": <how many people or animals are visible, counting partly visible ones>, "kind": "person", "animal" or "toy" (for the chosen subject; a doll, soft toy, puppet, figure or statue is "toy"), "x": <left edge>, "y": <top edge>, "w": <width>, "h": <height>}
 The box x, y, w, h goes around that one subject's head and shoulders (or head and chest for an animal). All four numbers are fractions of the whole photo from 0 to 1, measured from the top left corner.`
             }
           ]
@@ -71,7 +71,7 @@ The box x, y, w, h goes around that one subject's head and shoulders (or head an
 
     const n = (v) => (typeof v === 'number' && isFinite(v) ? v : null)
     const people = n(out.count)
-    const kind = out.kind === 'animal' ? 'animal' : out.kind === 'person' ? 'person' : null
+    const kind = ['person', 'animal', 'toy'].includes(out.kind) ? out.kind : null
     const x = n(out.x), y = n(out.y), w = n(out.w), h = n(out.h)
     // One person in the photo: nothing to crop.
     if (people !== null && people <= 1) return res.status(200).json({ box: null, kind })
