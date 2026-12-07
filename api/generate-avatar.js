@@ -15,7 +15,7 @@ import { getUserId } from './_lib/authUser.js'
 import { supabaseAdmin } from './_lib/supabaseAdmin.js'
 import { redisGet, redisSet } from './_lib/redis.js'
 import { uploadToS3, deleteFromS3, keyFromOurUrl } from './_lib/s3.js'
-import { getImageEditModel } from './_lib/imageModel.js'
+import { editWithModel } from './_lib/imageModel.js'
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
 
@@ -97,13 +97,11 @@ export default async function handler(req, res) {
     // The Images "edit" endpoint with high input fidelity keeps the face of the
     // photo far more faithfully than asking a chat model to draw from a reference.
     const photo = await toFile(Buffer.from(b64, 'base64'), mime === 'image/png' ? 'photo.png' : 'photo.jpg', { type: mime })
-    const result = await openai.images.edit({
-      model: await getImageEditModel(openai),
+    const result = await editWithModel(openai, {
       image: photo,
       prompt: subject === 'animal' ? ANIMAL_PROMPT : subject === 'toy' ? TOY_PROMPT : PERSON_PROMPT,
       size: '1024x1024',
       quality: 'medium',
-      input_fidelity: 'high',
       output_format: 'jpeg',
       output_compression: 85
     })

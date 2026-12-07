@@ -1,7 +1,7 @@
 import OpenAI, { toFile } from 'openai'
 import { redisSet } from './redis.js'
 import { uploadToS3 } from './s3.js'
-import { getImageEditModel } from './imageModel.js'
+import { editWithModel } from './imageModel.js'
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
 
@@ -130,13 +130,11 @@ This is an edit of the photograph, not a new picture. Only the drawing style cha
 
   const mime = sceneImage.mime === 'image/png' ? 'image/png' : 'image/jpeg'
   const photo = await toFile(Buffer.from(sceneImage.base64, 'base64'), mime === 'image/png' ? 'photo.png' : 'photo.jpg', { type: mime })
-  const result = await openai.images.edit({
-    model: await getImageEditModel(openai),
+  const result = await editWithModel(openai, {
     image: photo,
     prompt,
     size: 'auto',
     quality: 'medium',
-    input_fidelity: 'high',
     output_format: 'jpeg',
     output_compression: 85
   })
